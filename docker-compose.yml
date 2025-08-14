@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  postgres-db1:
+    image: postgres:15
+    container_name: postgres-users-db
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data1:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+
+  postgres-db2:
+    image: postgres:15
+    container_name: postgres-ldap-db
+    environment:
+      POSTGRES_DB: ldap_db
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data2:/var/lib/postgresql/data
+      - ./docker/postgres/init-ldap.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-legacy-db
+    environment:
+      MYSQL_DATABASE: legacy_users
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+
+  oracle-db:
+    image: gvenzl/oracle-xe:21
+    container_name: oracle-enterprise-db
+    environment:
+      ORACLE_PASSWORD: testpass
+      ORACLE_DATABASE: XE
+      APP_USER: testuser
+      APP_USER_PASSWORD: testpass
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./docker/oracle/init.sql:/opt/oracle/scripts/startup/init.sql
+    networks:
+      - app-network
+
+  app:
+    build: .
+    container_name: user-aggregation-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - postgres-db1
+      - postgres-db2
+      - mysql-db
+      - oracle-db
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data1:
+  postgres_data2:
+  mysql_data:
+  oracle_data:
+
+networks:
+  app-network:
+    driver: bridge
