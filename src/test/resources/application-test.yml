@@ -1,0 +1,8 @@
+spring:
+  profiles:
+    active: test
+
+logging:
+  level:
+    org.com.testtask: DEBUG
+    org.springframework: INFO

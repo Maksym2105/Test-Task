@@ -1,0 +1,49 @@
+data-sources:
+  sources:
+    - name: data-base-1
+      strategy: postgres
+      url: jdbc:postgresql://localhost:5432/users_db
+      table: users
+      user: testuser
+      password: testpass
+      mapping:
+        id: user_id
+        username: login
+        name: first_name
+        surname: last_name
+
+    - name: data-base-2
+      strategy: postgres
+      url: jdbc:postgresql://localhost:5432/ldap_db
+      table: user_table
+      user: testuser
+      password: testpass
+      mapping:
+        id: ldap_login
+        username: ldap_login
+        name: name
+        surname: surname
+
+    - name: data-base-3
+      strategy: mysql
+      url: jdbc:mysql://localhost:3306/legacy_users
+      table: user_accounts
+      user: testuser
+      password: testpass
+      mapping:
+        id: account_id
+        username: username
+        name: given_name
+        surname: family_name
+
+    - name: data-base-4
+      strategy: oracle
+      url: jdbc:oracle:thin:@localhost:1521:xe
+      table: enterprise_users
+      user: testuser
+      password: testpass
+      mapping:
+        id: employee_id
+        username: user_login
+        name: first_name
+        surname: last_name
